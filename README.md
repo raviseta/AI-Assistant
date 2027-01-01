@@ -122,59 +122,6 @@ A new enough operating system does **not** guarantee that the model is available
 
 This app was not built or designed for web.
 
-### What has been tested
-
-Tested with Expo SDK 59 beta, after regenerating the native projects with `npx expo prebuild --clean`.
-
-On-device AI generation was tested successfully on the iOS simulator.
-
-**iOS simulator** (iPhone 18 Pro, iOS 27.3, on an Apple silicon Mac with macOS 27.3; built with Xcode's build tools and served with `expo start`)
-
-| Check | Result |
-| --- | --- |
-| App icon on the home screen | Shown |
-| Empty-input message, Load Sample, Clear | Worked |
-| Summary, key points and action items from the sample note | Generated |
-| All three Copy buttons | Copied text matched the section |
-| Very long pasted note (about 2,500 sentences) | Failed with the general `ERR_GENERATION_FAILED` message, not the "too long" message. The cause was not confirmed. The sample note worked again afterwards |
-
-**iOS simulator, after adding Cancel** (iPhone 18 Pro, iOS 27.2; built with Xcode 27.2's build tools and served with `expo start`)
-
-| Check | Result |
-| --- | --- |
-| Generate with no notes | Showed the "Add some notes first" message |
-| Summary, key points and action items from the sample note | Generated |
-| Cancel during generation | Stopped, kept the notes and showed no error |
-| Generate again after canceling | Worked |
-| Copy button on the summary | Copied text matched, and the label changed to "Copied" |
-
-An earlier run on an iPhone 17 Pro simulator with iOS 26.5 could not generate (`ERR_GENERATION_FAILED`). My inference is that this is a mismatch between the older simulator and the Mac's model; the Expo documentation does not confirm it.
-
-**Android emulator** (Pixel 10, API 37; built with `./gradlew assembleDebug` and installed with `adb`)
-
-| Check | Result |
-| --- | --- |
-| Build, install, launch and app icon | Worked |
-| Empty-input message, Load Sample, Clear | Worked |
-| Generate Insights | Showed "not available on this device (model-unavailable)". The wording has since changed and has not been rechecked on Android |
-
-The app launched and its interface was tested. AI generation has **not** been tested on Android, because Gemini Nano was not available on this emulator.
-
-**Physical devices**
-
-Nothing has been tested on a physical iPhone, iPad or Android device.
-
-**Not tested**
-
-- AI generation and Copy buttons on Android
-- The Android model download prompt and progress
-- The iOS "model unavailable" messages
-- The other model error messages
-- Canceling a model download, the two-minute generation timeout, and the "Copy failed" label
-- The newer wording of the error messages, and the neutral style for non-error messages
-- `npm run ios`, `npm run ios -- --device` and `npm run android`
-- Installing from a fresh clone
-
 ## Known limitations
 
 - On-device models are small. They can miss details or get things wrong, so check the results.
@@ -182,15 +129,6 @@ Nothing has been tested on a physical iPhone, iPad or Android device.
 - Language support depends on the model.
 - Keep the app open while it is processing, especially on Android.
 - Notes and results are not saved. Closing the app clears them.
-
-## Known vulnerabilities
-
-`npm audit` reports 3 moderate entries (December 2026). They are one dependency chain: `expo@59.0.7` → `@expo/fingerprint@0.23.1` → `minimatch@10.2.6`.
-
-- [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249): possible denial of service
-- [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4): incorrect escaping
-
-The same versions come with the untouched Expo template. The only fix npm offers is a breaking downgrade to Expo 52, so it has not been applied. Do not run `npm audit fix --force`. Update when Expo releases a fix.
 
 ## License
 
