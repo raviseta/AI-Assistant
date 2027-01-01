@@ -7,4 +7,5 @@ export const colors = {
   accent: '#3B5BDB',
   error: '#B42318',
   errorBackground: '#FEF3F2',
+  infoBackground: '#EEF2FF',
 };

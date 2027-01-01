@@ -13,20 +13,31 @@ type Props = {
   emptyText?: string;
 };
 
-export function ResultCard({ title, icon, items, showBullets = false, emptyText }: Props) {
-  const [copied, setCopied] = useState(false);
+const COPY_STATES = {
+  idle: { label: 'Copy', icon: 'copy-outline' },
+  copied: { label: 'Copied', icon: 'checkmark' },
+  failed: { label: 'Copy failed', icon: 'alert-circle-outline' },
+} as const;
 
-  // Switch the "Copied" label back to "Copy" after a short moment.
+export function ResultCard({ title, icon, items, showBullets = false, emptyText }: Props) {
+  const [copyState, setCopyState] = useState<keyof typeof COPY_STATES>('idle');
+  const copy = COPY_STATES[copyState];
+
+  // Switch the "Copied" or "Copy failed" label back to "Copy" after a short moment.
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1500);
+    if (copyState === 'idle') return;
+    const timer = setTimeout(() => setCopyState('idle'), 1500);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [copyState]);
 
   async function handleCopy() {
     const text = items.map((item) => (showBullets ? `• ${item}` : item)).join('\n');
-    await Clipboard.setStringAsync(text);
-    setCopied(true);
+    try {
+      await Clipboard.setStringAsync(text);
+      setCopyState('copied');
+    } catch {
+      setCopyState('failed');
+    }
   }
 
   return (
@@ -39,17 +50,13 @@ export function ResultCard({ title, icon, items, showBullets = false, emptyText 
         {items.length > 0 && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Copy ${title}`}
+            accessibilityLabel={`${copy.label}: ${title}`}
             hitSlop={12}
             onPress={handleCopy}
             style={styles.copyButton}
           >
-            <Ionicons
-              name={copied ? 'checkmark' : 'copy-outline'}
-              size={16}
-              color={colors.accent}
-            />
-            <Text style={styles.copyLabel}>{copied ? 'Copied' : 'Copy'}</Text>
+            <Ionicons name={copy.icon} size={16} color={colors.accent} />
+            <Text style={styles.copyLabel}>{copy.label}</Text>
           </Pressable>
         )}
       </View>
