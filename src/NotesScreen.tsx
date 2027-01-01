@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,12 +15,19 @@ import { ResultCard } from './components/ResultCard';
 import { SAMPLE_NOTE } from './sampleNote';
 import { colors } from './theme';
 
+type Message = { text: string; kind: 'info' | 'error' };
+
+const NOT_READY_TEXT =
+  'The on-device model is still getting ready. Please try again in a few minutes.';
+
 export function NotesScreen() {
   const [notes, setNotes] = useState('');
   const [insights, setInsights] = useState<Insights | null>(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<Message | null>(null);
   // Empty when idle. While busy, it holds the text shown next to the spinner.
   const [loadingText, setLoadingText] = useState('');
+  // Cancels the task that is running now.
+  const controllerRef = useRef<AbortController | null>(null);
 
   const isLoading = loadingText !== '';
 
@@ -28,36 +35,48 @@ export function NotesScreen() {
   function updateNotes(text: string) {
     setNotes(text);
     setInsights(null);
-    setMessage('');
+    setMessage(null);
+  }
+
+  // Shows the spinner while the task runs, and reports its error unless the user canceled it.
+  async function runTask(text: string, task: (signal: AbortSignal) => Promise<void>) {
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setMessage(null);
+    setLoadingText(text);
+    try {
+      await task(controller.signal);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setMessage({ text: getErrorMessage(error), kind: 'error' });
+      }
+    } finally {
+      controllerRef.current = null;
+      setLoadingText('');
+    }
   }
 
   async function handleGenerate() {
     setInsights(null);
-    setMessage('');
 
     if (!notes.trim()) {
-      setMessage('Add some notes first, or load the sample note.');
+      setMessage({ text: 'Add some notes first, or load the sample note.', kind: 'error' });
       return;
     }
 
-    setLoadingText('Generating insights…');
-    try {
-      const model = await checkModel();
+    await runTask('Generating insights…', async (signal) => {
+      const model = await checkModel(signal);
 
       if (model.status === 'unavailable') {
-        setMessage(getUnavailableMessage(model.reason));
+        setMessage({ text: getUnavailableMessage(model.reason), kind: 'error' });
       } else if (model.status === 'downloadable') {
         askToDownloadModel();
       } else if (model.status !== 'available') {
-        setMessage('The on-device model is still getting ready. Please try again in a few minutes.');
+        setMessage({ text: NOT_READY_TEXT, kind: 'info' });
       } else {
-        setInsights(await generateInsights(notes));
+        setInsights(await generateInsights(notes, signal));
       }
-    } catch (error) {
-      setMessage(getErrorMessage(error));
-    } finally {
-      setLoadingText('');
-    }
+    });
   }
 
   function askToDownloadModel() {
@@ -72,19 +91,24 @@ export function NotesScreen() {
   }
 
   async function handleDownload() {
-    setLoadingText('Downloading model…');
-    try {
-      await downloadModel((progress) => {
+    await runTask('Downloading model…', async (signal) => {
+      const model = await downloadModel((progress) => {
         if (progress !== null) {
           setLoadingText(`Downloading model… ${Math.round(progress * 100)}%`);
         }
-      });
-      setMessage('Model download finished. Tap Generate Insights again.');
-    } catch (error) {
-      setMessage(getErrorMessage(error));
-    } finally {
-      setLoadingText('');
-    }
+      }, signal);
+
+      if (model.status === 'available') {
+        setMessage({
+          text: 'Model download finished. Tap Generate Insights again.',
+          kind: 'info',
+        });
+      } else if (model.status === 'unavailable') {
+        setMessage({ text: getUnavailableMessage(model.reason), kind: 'error' });
+      } else {
+        setMessage({ text: NOT_READY_TEXT, kind: 'info' });
+      }
+    });
   }
 
   return (
@@ -143,12 +167,20 @@ export function NotesScreen() {
           <View style={styles.loading}>
             <ActivityIndicator color={colors.accent} />
             <Text style={styles.subtitle}>{loadingText}</Text>
+            <Button
+              label="Cancel"
+              icon="close-outline"
+              onPress={() => controllerRef.current?.abort()}
+            />
           </View>
         )}
 
-        {message !== '' && (
-          <Text accessibilityLiveRegion="polite" style={styles.message}>
-            {message}
+        {message && (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={[styles.message, message.kind === 'error' ? styles.error : styles.info]}
+          >
+            {message.text}
           </Text>
         )}
 
@@ -194,13 +226,13 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '600', color: colors.text },
   input: { height: 200, fontSize: 16, lineHeight: 22, color: colors.text },
   inputActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  loading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  loading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8 },
   message: {
     padding: 12,
     borderRadius: 12,
     fontSize: 15,
     lineHeight: 21,
-    color: colors.error,
-    backgroundColor: colors.errorBackground,
   },
+  error: { color: colors.error, backgroundColor: colors.errorBackground },
+  info: { color: colors.text, backgroundColor: colors.infoBackground },
 });

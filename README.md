@@ -11,6 +11,7 @@ A small React Native app that turns your notes into a **summary**, **key points*
 - Copy each section separately
 - Processing happens on the device: no API keys, no accounts, no cloud AI
 - Clear messages when the on-device model is not available
+- Cancel a generation or model download that takes too long
 
 ## Screenshots
 
@@ -82,7 +83,7 @@ export LANG=en_US.UTF-8
 The workflow:
 
 1. You enter notes and tap **Generate Insights**.
-2. The app asks whether the on-device model is ready (`getAvailabilityAsync`).
+2. The app asks whether the on-device model is ready (`prepareAsync` without `allowDownload`, which only checks and can be canceled).
 3. If it is, the app sends your notes to the model with a short instruction and a schema (`generateAsync`).
 4. The model returns an object with `summary`, `keyPoints` and `actionItems`.
 5. The app shows each one in its own card.
@@ -171,6 +172,7 @@ Nothing has been tested on a physical iPhone, iPad or Android device.
 - The Android model download prompt and progress
 - The iOS "model unavailable" messages
 - The other model error messages
+- Canceling, the two-minute generation timeout, and the newer wording of the error messages
 - `npm run ios`, `npm run ios -- --device` and `npm run android`
 - Installing from a fresh clone
 
