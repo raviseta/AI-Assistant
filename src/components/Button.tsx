@@ -9,11 +9,11 @@ type Props = {
   icon: ComponentProps<typeof Ionicons>['name'];
   onPress: () => void;
   // 'quiet' has no border or fill, for minor actions inside a card.
-  variant?: 'primary' | 'secondary' | 'quiet';
+  variant: 'primary' | 'quiet';
   disabled?: boolean;
 };
 
-export function Button({ label, icon, onPress, variant = 'secondary', disabled = false }: Props) {
+export function Button({ label, icon, onPress, variant, disabled = false }: Props) {
   const isPrimary = variant === 'primary';
   const contentColor = isPrimary ? colors.onAccent : colors.accent;
 
@@ -50,7 +50,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   primary: { minHeight: 56, backgroundColor: colors.accent },
-  secondary: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 },
   quiet: { paddingHorizontal: 12 },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.4 },
