@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors } from '../theme';
+import { colors, fonts, radius } from '../theme';
 import { Button } from './Button';
 
 type Props = {
@@ -37,19 +37,21 @@ export function NotesCard({ notes, onChangeNotes, onLoadSample, disabled }: Prop
         textAlignVertical="top"
         placeholder="Type or paste meeting notes, project plans or anything you want summarized…"
         placeholderTextColor={colors.mutedText}
+        keyboardAppearance="dark"
+        selectionColor={colors.brand}
       />
       <View style={styles.actions}>
         <Button
           label="Load Sample"
           icon="document-text-outline"
-          variant="quiet"
+          variant="pill"
           onPress={onLoadSample}
           disabled={disabled}
         />
         <Button
           label="Clear"
           icon="trash-outline"
-          variant="quiet"
+          variant="pill"
           onPress={() => onChangeNotes('')}
           disabled={disabled || notes === ''}
         />
@@ -61,12 +63,12 @@ export function NotesCard({ notes, onChangeNotes, onLoadSample, disabled }: Prop
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
-    borderColor: colors.card,
-    borderWidth: 2,
-    borderRadius: 16,
-    boxShadow: '0px 4px 16px rgba(29, 36, 51, 0.10)',
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    boxShadow: `inset 0px 1px 0px ${colors.glassEdge}`,
   },
-  focused: { borderColor: colors.accent },
+  focused: { borderColor: colors.brand },
   header: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -77,22 +79,23 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 8,
   },
-  label: { fontSize: 17, fontWeight: '700', color: colors.text },
-  count: { fontSize: 14, color: colors.mutedText, fontVariant: ['tabular-nums'] },
+  label: { fontSize: 17, fontFamily: fonts.medium, color: colors.text },
+  count: { fontSize: 13, fontFamily: fonts.regular, color: colors.mutedText },
   input: {
-    height: 208,
+    height: 200,
     paddingHorizontal: 16,
     paddingVertical: 0,
-    fontSize: 16,
+    fontSize: 15,
     lineHeight: 24,
+    fontFamily: fonts.regular,
     color: colors.text,
   },
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    gap: 8,
     marginTop: 8,
-    padding: 4,
+    padding: 12,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },

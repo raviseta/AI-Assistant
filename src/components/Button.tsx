@@ -2,20 +2,20 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors } from '../theme';
+import { colors, fonts, MAX_LABEL_SCALE, radius, withAlpha } from '../theme';
 
 type Props = {
   label: string;
   icon: ComponentProps<typeof Ionicons>['name'];
   onPress: () => void;
-  // 'quiet' has no border or fill, for minor actions inside a card.
-  variant: 'primary' | 'quiet';
+  // 'pill' is a small outlined button for minor actions.
+  variant: 'primary' | 'pill';
   disabled?: boolean;
 };
 
 export function Button({ label, icon, onPress, variant, disabled = false }: Props) {
   const isPrimary = variant === 'primary';
-  const contentColor = isPrimary ? colors.onAccent : colors.accent;
+  const contentColor = isPrimary ? colors.onBrand : colors.brand;
 
   return (
     <Pressable
@@ -27,12 +27,16 @@ export function Button({ label, icon, onPress, variant, disabled = false }: Prop
       style={({ pressed }) => [
         styles.button,
         styles[variant],
+        isPrimary && !disabled && styles.glow,
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
-      <Ionicons name={icon} size={isPrimary ? 20 : 18} color={contentColor} />
-      <Text style={[styles.label, isPrimary && styles.primaryLabel, { color: contentColor }]}>
+      <Ionicons name={icon} size={isPrimary ? 20 : 16} color={contentColor} />
+      <Text
+        maxFontSizeMultiplier={MAX_LABEL_SCALE}
+        style={[isPrimary ? styles.primaryLabel : styles.pillLabel, { color: contentColor }]}
+      >
         {label}
       </Text>
     </Pressable>
@@ -40,19 +44,24 @@ export function Button({ label, icon, onPress, variant, disabled = false }: Prop
 }
 
 const styles = StyleSheet.create({
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    minHeight: 48,
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  primary: {
+    minHeight: 52,
     paddingHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: radius.button,
+    backgroundColor: colors.brand,
   },
-  primary: { minHeight: 56, backgroundColor: colors.accent },
-  quiet: { paddingHorizontal: 12 },
+  glow: { boxShadow: `0px 8px 22px ${withAlpha(colors.brand, 0.27)}` },
+  pill: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: withAlpha(colors.brand, 0.45),
+    backgroundColor: withAlpha(colors.brand, 0.1),
+  },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.4 },
-  label: { fontSize: 15, fontWeight: '600' },
-  primaryLabel: { fontSize: 17 },
+  primaryLabel: { flexShrink: 1, fontSize: 17, fontFamily: fonts.semibold },
+  pillLabel: { flexShrink: 1, fontSize: 14, fontFamily: fonts.medium },
 });

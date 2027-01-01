@@ -3,26 +3,19 @@ import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '../theme';
+import { AI_RIM, colors, fonts, MAX_LABEL_SCALE, radius, withAlpha } from '../theme';
+import { IconBadge } from './IconBadge';
 
 type Props = {
   title: string;
   icon: ComponentProps<typeof Ionicons>['name'];
   items: string[];
-  tone?: keyof typeof TONES;
+  color: string;
+  // Draws the multicolor rim that marks content written by the AI.
+  hasAiRim?: boolean;
   showBullets?: boolean;
   emptyText?: string;
 };
-
-const TONES = {
-  plain: { accent: colors.accent, background: colors.card, border: colors.border },
-  highlight: {
-    accent: colors.highlightAccent,
-    background: colors.highlight,
-    border: colors.highlightBorder,
-  },
-  success: { accent: colors.success, background: colors.card, border: colors.border },
-} as const;
 
 const COPY_STATES = {
   idle: { label: 'Copy', icon: 'copy-outline' },
@@ -34,11 +27,11 @@ export function ResultCard({
   title,
   icon,
   items,
-  tone = 'plain',
+  color,
+  hasAiRim = false,
   showBullets = false,
   emptyText,
 }: Props) {
-  const { accent, background, border } = TONES[tone];
   const [copyState, setCopyState] = useState<keyof typeof COPY_STATES>('idle');
   const copy = COPY_STATES[copyState];
 
@@ -59,11 +52,22 @@ export function ResultCard({
     }
   }
 
-  return (
-    <View style={[styles.card, { backgroundColor: background, borderColor: border }]}>
+  const tint = {
+    borderWidth: 1,
+    borderColor: withAlpha(color, 0.25),
+    backgroundColor: withAlpha(color, 0.07),
+    boxShadow: `inset 0px 1px 0px ${colors.glassEdge}`,
+  };
+
+  const card = (
+    <View style={[styles.card, hasAiRim ? styles.rimmedCard : tint]}>
       <View style={styles.header}>
-        <Ionicons accessible={false} name={icon} size={22} color={accent} />
-        <Text accessibilityRole="header" style={styles.title}>
+        <IconBadge icon={icon} color={color} />
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={MAX_LABEL_SCALE}
+          style={styles.title}
+        >
           {title}
         </Text>
         {items.length > 0 && (
@@ -74,8 +78,10 @@ export function ResultCard({
             onPress={handleCopy}
             style={styles.copyButton}
           >
-            <Ionicons name={copy.icon} size={16} color={accent} />
-            <Text style={[styles.copyLabel, { color: accent }]}>{copy.label}</Text>
+            <Ionicons name={copy.icon} size={16} color={color} />
+            <Text maxFontSizeMultiplier={MAX_LABEL_SCALE} style={[styles.copyLabel, { color }]}>
+              {copy.label}
+            </Text>
           </Pressable>
         )}
       </View>
@@ -84,7 +90,7 @@ export function ResultCard({
 
       {items.map((item, index) => (
         <View key={index} style={styles.row}>
-          {showBullets && <Text style={[styles.body, styles.bullet, { color: accent }]}>•</Text>}
+          {showBullets && <Text style={[styles.body, styles.bullet, { color }]}>•</Text>}
           <Text selectable style={[styles.body, styles.rowText]}>
             {item}
           </Text>
@@ -92,22 +98,21 @@ export function ResultCard({
       ))}
     </View>
   );
+
+  return hasAiRim ? <View style={styles.rim}>{card}</View> : card;
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 16,
-    gap: 12,
-  },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { flex: 1, fontSize: 18, fontWeight: '700', color: colors.text },
+  rim: { padding: 1.5, borderRadius: radius.card, backgroundImage: AI_RIM },
+  card: { padding: 16, gap: 12, borderRadius: radius.card },
+  rimmedCard: { borderRadius: radius.card - 1.5, backgroundColor: colors.cardSolid },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  title: { flex: 1, fontSize: 17, fontFamily: fonts.medium, color: colors.text },
   copyButton: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  copyLabel: { fontSize: 14, fontWeight: '600' },
+  copyLabel: { fontSize: 14, fontFamily: fonts.medium },
   row: { flexDirection: 'row', gap: 12 },
-  bullet: { fontWeight: '900' },
   rowText: { flex: 1 },
-  body: { fontSize: 16, lineHeight: 24, color: colors.text },
-  emptyText: { fontSize: 15, color: colors.mutedText },
+  body: { fontSize: 15, lineHeight: 24, fontFamily: fonts.regular, color: colors.secondaryText },
+  bullet: { fontFamily: fonts.semibold },
+  emptyText: { fontSize: 15, fontFamily: fonts.regular, color: colors.mutedText },
 });

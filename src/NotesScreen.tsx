@@ -12,11 +12,12 @@ import {
   type Insights,
 } from './ai';
 import { Button } from './components/Button';
+import { IconBadge } from './components/IconBadge';
 import { MessageBanner, type Message } from './components/MessageBanner';
 import { NotesCard } from './components/NotesCard';
 import { ResultCard } from './components/ResultCard';
 import { SAMPLE_NOTE } from './sampleNote';
-import { colors } from './theme';
+import { BACKDROP, colors, fonts, radius } from './theme';
 
 const NOT_READY_TEXT =
   'The on-device model is still getting ready. Please try again in a few minutes.';
@@ -116,23 +117,22 @@ export function NotesScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
       <ScrollView
-        style={styles.scroll}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
       >
-        <View style={styles.band}>
-          <View style={styles.bandOverscroll} />
-          <View style={styles.column}>
-            <Text accessibilityRole="header" style={styles.title}>
-              Smart Notes
-            </Text>
-            <Text style={styles.tagline}>Turn your notes into clear insights.</Text>
+        <View style={styles.content}>
+          <View style={styles.masthead}>
+            <IconBadge icon="sparkles" color={colors.brand} size={48} />
+            <View style={styles.mastheadText}>
+              <Text accessibilityRole="header" style={styles.title}>
+                Smart Notes
+              </Text>
+              <Text style={styles.tagline}>Turn your notes into clear insights.</Text>
+            </View>
           </View>
-        </View>
 
-        <View style={[styles.column, styles.content]}>
           <NotesCard
             notes={notes}
             onChangeNotes={updateNotes}
@@ -150,12 +150,12 @@ export function NotesScreen() {
 
           {isLoading && (
             <View style={styles.loading}>
-              <ActivityIndicator color={colors.accent} />
+              <ActivityIndicator color={colors.brand} />
               <Text style={styles.loadingText}>{loadingText}</Text>
               <Button
                 label="Cancel"
                 icon="close"
-                variant="quiet"
+                variant="pill"
                 onPress={() => controllerRef.current?.abort()}
               />
             </View>
@@ -179,21 +179,23 @@ export function NotesScreen() {
             <>
               <ResultCard
                 title="Summary"
-                icon="reader-outline"
-                tone="highlight"
+                icon="sparkles"
+                color={colors.summary}
+                hasAiRim
                 items={[insights.summary]}
               />
               <ResultCard
                 title="Key Points"
-                icon="list-outline"
+                icon="list"
+                color={colors.keyPoints}
                 items={insights.keyPoints}
                 showBullets
                 emptyText="No key points found."
               />
               <ResultCard
                 title="Action Items"
-                icon="checkbox-outline"
-                tone="success"
+                icon="checkmark"
+                color={colors.actionItems}
                 items={insights.actionItems}
                 showBullets
                 emptyText="No action items found in these notes."
@@ -206,39 +208,40 @@ export function NotesScreen() {
   );
 }
 
-// How far the notes card overlaps the blue band.
-const OVERLAP = 40;
-
 const styles = StyleSheet.create({
-  // The blue background shows behind the status bar.
-  screen: { flex: 1, backgroundColor: colors.accent },
-  scroll: { backgroundColor: colors.background },
-  band: { backgroundColor: colors.accent, paddingTop: 16, paddingBottom: OVERLAP + 24 },
-  // Keeps the area above the band blue when the list is pulled down.
-  bandOverscroll: {
-    position: 'absolute',
-    top: -1000,
-    left: 0,
-    right: 0,
-    height: 1000,
-    backgroundColor: colors.accent,
-  },
+  screen: { flex: 1, backgroundColor: colors.background, backgroundImage: BACKDROP },
   // maxWidth keeps lines readable on tablets.
-  column: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 16 },
-  content: { marginTop: -OVERLAP, gap: 16 },
-  title: { fontSize: 34, fontWeight: '800', letterSpacing: -0.5, color: colors.onAccent },
-  tagline: { marginTop: 4, fontSize: 17, color: colors.onAccentMuted },
+  content: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    gap: 16,
+  },
+  masthead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
+  mastheadText: { flex: 1 },
+  title: { fontSize: 24, fontFamily: fonts.title, color: colors.text },
+  tagline: { fontSize: 14, fontFamily: fonts.regular, color: colors.mutedText },
   loading: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 12,
     paddingLeft: 16,
-    paddingRight: 4,
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: colors.infoBackground,
+    paddingRight: 12,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
+    backgroundColor: colors.card,
   },
-  loadingText: { flex: 1, fontSize: 16, color: colors.text, fontVariant: ['tabular-nums'] },
+  loadingText: { flex: 1, fontSize: 15, fontFamily: fonts.regular, color: colors.text },
   privacy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  privacyText: { flexShrink: 1, fontSize: 14, color: colors.mutedText },
+  privacyText: {
+    flexShrink: 1,
+    fontSize: 13,
+    fontFamily: fonts.regular,
+    color: colors.mutedText,
+  },
 });
