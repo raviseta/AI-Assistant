@@ -6,7 +6,7 @@ import { NotesScreen } from './src/NotesScreen';
 export default function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <NotesScreen />
     </SafeAreaProvider>
   );

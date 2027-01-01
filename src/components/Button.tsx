@@ -8,13 +8,14 @@ type Props = {
   label: string;
   icon: ComponentProps<typeof Ionicons>['name'];
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  // 'quiet' has no border or fill, for minor actions inside a card.
+  variant?: 'primary' | 'secondary' | 'quiet';
   disabled?: boolean;
 };
 
 export function Button({ label, icon, onPress, variant = 'secondary', disabled = false }: Props) {
   const isPrimary = variant === 'primary';
-  const contentColor = isPrimary ? colors.card : colors.accent;
+  const contentColor = isPrimary ? colors.onAccent : colors.accent;
 
   return (
     <Pressable
@@ -25,13 +26,15 @@ export function Button({ label, icon, onPress, variant = 'secondary', disabled =
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        isPrimary ? styles.primary : styles.secondary,
+        styles[variant],
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
-      <Ionicons name={icon} size={18} color={contentColor} />
-      <Text style={[styles.label, { color: contentColor }]}>{label}</Text>
+      <Ionicons name={icon} size={isPrimary ? 20 : 18} color={contentColor} />
+      <Text style={[styles.label, isPrimary && styles.primaryLabel, { color: contentColor }]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -45,11 +48,12 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: 16,
     borderRadius: 12,
-    borderWidth: 1,
   },
-  primary: { backgroundColor: colors.accent, borderColor: colors.accent },
-  secondary: { backgroundColor: colors.card, borderColor: colors.border },
+  primary: { minHeight: 56, backgroundColor: colors.accent },
+  secondary: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 },
+  quiet: { paddingHorizontal: 12 },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.4 },
-  label: { fontSize: 16, fontWeight: '600' },
+  label: { fontSize: 15, fontWeight: '600' },
+  primaryLabel: { fontSize: 17 },
 });
