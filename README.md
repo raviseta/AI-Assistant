@@ -169,6 +169,7 @@ An earlier run on an iPhone 17 Pro simulator with iOS 26.5 could not generate (`
 | Build, install, launch and app icon | Worked |
 | Empty-input message, Load Sample, Clear | Worked |
 | Generate Insights | Showed "not available on this device (model-unavailable)". The wording has since changed and has not been rechecked on Android |
+
 The app launched and its interface was tested. AI generation has **not** been tested on Android, because Gemini Nano was not available on this emulator.
 
 **Physical devices**
