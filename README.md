@@ -13,18 +13,6 @@ A small React Native app that turns your notes into a **summary**, **key points*
 - Clear messages when the on-device model is not available
 - Cancel a generation or model download that takes too long
 
-## Screenshots
-
-**iOS simulator** (iPhone 18 Pro, iOS 27.3)
-
-| Start screen | Sample note | Summary and key points | Action items |
-| --- | --- | --- | --- |
-| <img src="docs/screenshots/ios-empty.png" width="240" alt="Empty start screen"> | <img src="docs/screenshots/ios-sample-note.png" width="240" alt="Sample note loaded"> | <img src="docs/screenshots/ios-summary.png" width="240" alt="Summary and key points"> | <img src="docs/screenshots/ios-key-points-actions.png" width="240" alt="Key points and action items"> |
-
-**Android emulator** (Pixel 10, Gemini Nano not available)
-
-<img src="docs/screenshots/android-model-unavailable.png" width="240" alt="Message shown when the model is unavailable">
-
 ## Technology stack
 
 - React Native 0.89 with Expo SDK 59 (beta)
