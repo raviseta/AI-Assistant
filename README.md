@@ -150,6 +150,16 @@ On-device AI generation was tested successfully on the iOS simulator.
 | All three Copy buttons | Copied text matched the section |
 | Very long pasted note (about 2,500 sentences) | Failed with the general `ERR_GENERATION_FAILED` message, not the "too long" message. The cause was not confirmed. The sample note worked again afterwards |
 
+**iOS simulator, after adding Cancel** (iPhone 18 Pro, iOS 27.2; built with Xcode 27.2's build tools and served with `expo start`)
+
+| Check | Result |
+| --- | --- |
+| Generate with no notes | Showed the "Add some notes first" message |
+| Summary, key points and action items from the sample note | Generated |
+| Cancel during generation | Stopped, kept the notes and showed no error |
+| Generate again after canceling | Worked |
+| Copy button on the summary | Copied text matched, and the label changed to "Copied" |
+
 An earlier run on an iPhone 17 Pro simulator with iOS 26.5 could not generate (`ERR_GENERATION_FAILED`). My inference is that this is a mismatch between the older simulator and the Mac's model; the Expo documentation does not confirm it.
 
 **Android emulator** (Pixel 10, API 37; built with `./gradlew assembleDebug` and installed with `adb`)
@@ -158,8 +168,7 @@ An earlier run on an iPhone 17 Pro simulator with iOS 26.5 could not generate (`
 | --- | --- |
 | Build, install, launch and app icon | Worked |
 | Empty-input message, Load Sample, Clear | Worked |
-| Generate Insights | Showed "not available on this device (model-unavailable)" |
-
+| Generate Insights | Showed "not available on this device (model-unavailable)". The wording has since changed and has not been rechecked on Android |
 The app launched and its interface was tested. AI generation has **not** been tested on Android, because Gemini Nano was not available on this emulator.
 
 **Physical devices**
@@ -172,7 +181,8 @@ Nothing has been tested on a physical iPhone, iPad or Android device.
 - The Android model download prompt and progress
 - The iOS "model unavailable" messages
 - The other model error messages
-- Canceling, the two-minute generation timeout, and the newer wording of the error messages
+- Canceling a model download, the two-minute generation timeout, and the "Copy failed" label
+- The newer wording of the error messages, and the neutral style for non-error messages
 - `npm run ios`, `npm run ios -- --device` and `npm run android`
 - Installing from a fresh clone
 
