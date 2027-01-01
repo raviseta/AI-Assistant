@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Smart Notes",
+    "slug": "smart-notes-assistant",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "useCocoaPods": false,
+      "bundleIdentifier": "com.example.smartnotesassistant"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#3B5BDB",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.example.smartnotesassistant"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ]
+    ]
+  }
+}
